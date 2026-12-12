@@ -429,6 +429,40 @@ td:nth-child(2), td:nth-child(3) { white-space: nowrap; }
     .actions .btn { flex: 1 1 100%; }
 }
 
+@media (max-width: 640px) {
+    /* Tabel jadi kartu agar tidak terpotong di layar sempit. */
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+
+    tr {
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        background: #fbfcff;
+        border: 1px solid var(--garis);
+        border-radius: 10px;
+    }
+
+    td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 0;
+        border: none;
+        font-size: 0.87rem;
+    }
+
+    td::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    td:nth-child(2), td:nth-child(3) { white-space: normal; }
+    tbody tr:hover { background: #fbfcff; }
+}
+
 @media (max-width: 420px) {
     .stats { grid-template-columns: 1fr; }
     .banner { flex-direction: column; gap: 8px; }

@@ -76,14 +76,18 @@ Syarat: PHP 7.4 atau lebih baru.
 
 > Ganti bagian ini dengan screenshot bukti aplikasi saat dijalankan.
 
-**Screenshot 1 — Halaman utama dan form input:**
+**Screenshot 1 — Halaman utama dan form input (laptop):**
 
 ![Halaman utama SakuAmanQu](screenshot-1.png)
 
-**Screenshot 2 — Hasil perhitungan dan status keuangan:**
+**Screenshot 2 — Hasil perhitungan dan status keuangan (laptop):**
 
 ![Hasil perhitungan SakuAmanQu](screenshot-2.png)
 
-**Screenshot 3 — Tampilan di HP (opsional):**
+**Screenshot 3 — Halaman utama di HP:**
 
-![Tampilan mobile SakuAmanQu](screenshot-3.png)
+![Halaman utama SakuAmanQu di HP](screenshot-3.png)
+
+**Screenshot 4 — Hasil perhitungan di HP:**
+
+![Hasil perhitungan SakuAmanQu di HP](screenshot-4.png)

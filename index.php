@@ -391,22 +391,22 @@ foreach ($presets as $key => $p) {
                 </thead>
                 <tbody>
                     <tr>
-                        <td>🍚 Makan &amp; minum</td>
-                        <td>70%</td>
-                        <td><?php echo esc(rupiah($hasil['makan'])); ?></td>
-                        <td>± <?php echo esc(rupiah($hasil['per_makan'])); ?> per 1x makan (3x sehari)</td>
+                        <td data-label="Pos">🍚 Makan &amp; minum</td>
+                        <td data-label="Porsi">70%</td>
+                        <td data-label="Per hari"><?php echo esc(rupiah($hasil['makan'])); ?></td>
+                        <td data-label="Rincian">± <?php echo esc(rupiah($hasil['per_makan'])); ?> per 1x makan (3x sehari)</td>
                     </tr>
                     <tr>
-                        <td>🛵 Transport &amp; kebutuhan kecil</td>
-                        <td>20%</td>
-                        <td><?php echo esc(rupiah($hasil['transport'])); ?></td>
-                        <td>Ongkos, fotokopi, ATK, kebutuhan mendadak kecil</td>
+                        <td data-label="Pos">🛵 Transport &amp; kebutuhan kecil</td>
+                        <td data-label="Porsi">20%</td>
+                        <td data-label="Per hari"><?php echo esc(rupiah($hasil['transport'])); ?></td>
+                        <td data-label="Rincian">Ongkos, fotokopi, ATK, kebutuhan mendadak kecil</td>
                     </tr>
                     <tr>
-                        <td>🪙 Cadangan</td>
-                        <td>10%</td>
-                        <td><?php echo esc(rupiah($hasil['cadangan'])); ?></td>
-                        <td>Simpan bila tidak terpakai, tambahkan ke tabungan</td>
+                        <td data-label="Pos">🪙 Cadangan</td>
+                        <td data-label="Porsi">10%</td>
+                        <td data-label="Per hari"><?php echo esc(rupiah($hasil['cadangan'])); ?></td>
+                        <td data-label="Rincian">Simpan bila tidak terpakai, tambahkan ke tabungan</td>
                     </tr>
                 </tbody>
             </table>
@@ -414,7 +414,7 @@ foreach ($presets as $key => $p) {
 
         <h3 class="sub">Ringkasan siap salin</h3>
         <p class="hint">Salin ke catatan, WhatsApp, atau grup kos.</p>
-        <textarea id="ringkasan" class="ringkasan" rows="12" readonly><?php echo esc($hasil['ringkasan']); ?></textarea>
+        <textarea id="ringkasan" class="ringkasan" rows="<?php echo max(10, substr_count($hasil['ringkasan'], "\n") + 2); ?>" readonly><?php echo esc($hasil['ringkasan']); ?></textarea>
         <button type="button" class="btn btn-copy" id="btn-salin" onclick="salinRingkasan()">Salin ringkasan</button>
         <p class="hint" id="status-salin" aria-live="polite"></p>
     </section>
@@ -433,6 +433,16 @@ foreach ($presets as $key => $p) {
 </footer>
 
 <script>
+function aturTinggiRingkasan() {
+    var area = document.getElementById('ringkasan');
+    if (!area) return;
+    area.style.height = 'auto';
+    area.style.height = (area.scrollHeight + 2) + 'px';
+}
+
+window.addEventListener('load', aturTinggiRingkasan);
+window.addEventListener('resize', aturTinggiRingkasan);
+
 function salinRingkasan() {
     var area = document.getElementById('ringkasan');
     var info = document.getElementById('status-salin');
