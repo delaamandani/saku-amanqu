@@ -2,7 +2,13 @@
 /**
  * SakuAmanQu — Kalkulator batas aman belanja harian.
  * PHP murni (PHP 7.4+), tanpa database.
+ * Pengembangan Tugas 2: riwayat perhitungan di session + ekspor CSV.
  */
+
+session_start();
+if (!isset($_SESSION['riwayat']) || !is_array($_SESSION['riwayat'])) {
+    $_SESSION['riwayat'] = [];
+}
 
 // ---------------------------------------------------------------
 // Data contoh bawaan (preset)
@@ -109,8 +115,33 @@ if ($method === 'POST') {
         $baris = [['nama' => '', 'nominal' => '']];
     }
 
+    // Aksi Tugas 2: unduh riwayat perhitungan sebagai CSV.
+    if ($action === 'unduh_csv') {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="riwayat-sakuamanqu.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8 dengan benar.
+        fputcsv($out, ['Waktu', 'Sisa uang (Rp)', 'Sisa hari', 'Target tabungan (Rp)',
+                       'Total pengeluaran wajib (Rp)', 'Uang bebas belanja (Rp)',
+                       'Batas aman per hari (Rp)', 'Status'], ';');
+        foreach ($_SESSION['riwayat'] as $r) {
+            fputcsv($out, [$r['waktu'], $r['sisa'], $r['hari'], $r['target'],
+                           $r['total_wajib'], $r['bebas'], $r['harian'], $r['status']], ';');
+        }
+        fclose($out);
+        exit;
+    }
+    // Aksi Tugas 2: hapus seluruh riwayat perhitungan.
+    elseif ($action === 'hapus_riwayat') {
+        $_SESSION['riwayat'] = [];
+        $form['baris'] = $baris;
+        $form['sisa']   = angka($_POST['sisa'] ?? '');
+        $form['hari']   = angka($_POST['hari'] ?? '');
+        $form['target'] = angka($_POST['target'] ?? '');
+        $pesan = 'Riwayat perhitungan dihapus.';
+    }
     // Aksi: tambah baris kosong.
-    if ($action === 'tambah') {
+    elseif ($action === 'tambah') {
         $baris[] = ['nama' => '', 'nominal' => ''];
         $form['baris'] = $baris;
         $pesan = 'Baris pengeluaran wajib ditambahkan. Isi namanya, lalu klik "Hitung Batas Aman".';
@@ -233,6 +264,19 @@ if ($method === 'POST') {
             $ringkasan .= "#SakuAmanQu";
 
             $hasil['ringkasan'] = $ringkasan;
+
+            // Tugas 2: simpan hasil perhitungan ke riwayat session (maks. 10 terbaru).
+            array_unshift($_SESSION['riwayat'], [
+                'waktu'       => date('d-m-Y H:i:s'),
+                'sisa'        => $form['sisa'],
+                'hari'        => $hari,
+                'target'      => $form['target'],
+                'total_wajib' => $totalWajib,
+                'bebas'       => $bebas,
+                'harian'      => $harianTampil,
+                'status'      => $status,
+            ]);
+            $_SESSION['riwayat'] = array_slice($_SESSION['riwayat'], 0, 10);
         }
     }
 }
@@ -294,7 +338,7 @@ foreach ($presets as $key => $p) {
             <div class="alert alert-info"><?php echo esc($pesan); ?></div>
         <?php endif; ?>
 
-        <form method="post" action="index.php?preset=<?php echo esc($presetKey); ?>" autocomplete="off">
+        <form method="post" action="index.php?preset=<?php echo esc($presetKey); ?>" autocomplete="off" novalidate>
             <div class="grid-3">
                 <div class="field">
                     <label for="sisa">Sisa uang sekarang (Rp)</label>
@@ -423,6 +467,51 @@ foreach ($presets as $key => $p) {
         <p>Hasil perhitungan akan muncul di sini setelah kamu klik <strong>Hitung Batas Aman</strong>.</p>
     </section>
     <?php endif; ?>
+
+    <section class="card">
+        <h2>4. Riwayat perhitungan <span class="muted">(fitur baru Tugas 2)</span></h2>
+        <p class="hint">Setiap hasil <strong>Hitung Batas Aman</strong> tersimpan otomatis di session
+            (maksimal 10 perhitungan terbaru) selama browser belum ditutup.</p>
+        <?php if ($_SESSION['riwayat']): ?>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th>Sisa uang</th>
+                        <th>Sisa hari</th>
+                        <th>Batas aman/hari</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($_SESSION['riwayat'] as $r): ?>
+                    <tr>
+                        <td data-label="Waktu"><?php echo esc($r['waktu']); ?></td>
+                        <td data-label="Sisa uang"><?php echo esc(rupiah($r['sisa'])); ?></td>
+                        <td data-label="Sisa hari"><?php echo esc($r['hari']); ?> hari</td>
+                        <td data-label="Batas aman/hari"><?php echo esc(rupiah($r['harian'])); ?></td>
+                        <td data-label="Status"><?php echo esc($r['status']); ?></td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <form method="post" action="index.php?preset=<?php echo esc($presetKey); ?>" class="actions riwayat-actions">
+            <input type="hidden" name="sisa" value="<?php echo esc($form['sisa']); ?>">
+            <input type="hidden" name="hari" value="<?php echo esc($form['hari']); ?>">
+            <input type="hidden" name="target" value="<?php echo esc($form['target']); ?>">
+            <?php foreach ($form['baris'] as $b): ?>
+            <input type="hidden" name="nama[]" value="<?php echo esc($b['nama']); ?>">
+            <input type="hidden" name="nominal[]" value="<?php echo esc($b['nominal']); ?>">
+            <?php endforeach; ?>
+            <button type="submit" name="action" value="unduh_csv" class="btn btn-primary" formnovalidate>Unduh riwayat (CSV)</button>
+            <button type="submit" name="action" value="hapus_riwayat" class="btn btn-ghost" formnovalidate>Hapus riwayat</button>
+        </form>
+        <?php else: ?>
+        <p class="hint">Belum ada riwayat. Klik <strong>Hitung Batas Aman</strong> untuk menyimpan perhitungan pertamamu.</p>
+        <?php endif; ?>
+    </section>
 
 </main>
 

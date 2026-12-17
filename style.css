@@ -467,3 +467,6 @@ td:nth-child(2), td:nth-child(3) { white-space: nowrap; }
     .stats { grid-template-columns: 1fr; }
     .banner { flex-direction: column; gap: 8px; }
 }
+
+/* Riwayat perhitungan (Tugas 2) */
+.riwayat-actions { margin-top: 14px; }

@@ -33,6 +33,8 @@ Banyak mahasiswa dan anak kos kehabisan uang saku sebelum akhir bulan. Penyebab 
   - 🟢 **Aman** jika jatah harian ≥ Rp 50.000
 - **Tabel rekomendasi harian**: 70% makan & minum (plus estimasi per 1x makan untuk 3x sehari), 20% transport/kebutuhan kecil, 10% cadangan.
 - **Kotak ringkasan** siap disalin (copy) ke catatan atau WhatsApp.
+- **Riwayat perhitungan** (pengembangan Tugas 2): setiap hasil klik **Hitung Batas Aman** tersimpan otomatis di session PHP (maksimal 10 perhitungan terbaru) dan ditampilkan dalam tabel riwayat; riwayat dapat dihapus dengan tombol **Hapus riwayat**.
+- **Ekspor CSV** (pengembangan Tugas 2): riwayat perhitungan dapat diunduh sebagai berkas `riwayat-sakuamanqu.csv` dengan tombol **Unduh riwayat (CSV)**, siap dibuka di Excel atau Google Sheets.
 - Tampilan modern dan responsif (laptop dan HP), output aman dari XSS dengan `htmlspecialchars()`.
 
 ## Struktur file
@@ -91,3 +93,32 @@ Syarat: PHP 7.4 atau lebih baru.
 **Screenshot 4 — Hasil perhitungan di HP:**
 
 ![Hasil perhitungan SakuAmanQu di HP](screenshot-4.png)
+
+## Pengembangan Tugas 2
+
+Pada Tugas 2/UTS aplikasi dilanjutkan hingga memiliki tiga fitur utama yang berfungsi:
+
+1. **Kalkulator batas aman belanja harian** (fitur Tugas 1): preset data contoh, form sisa uang/sisa hari/target tabungan, pengeluaran wajib dinamis (tambah/hapus baris), banner status keuangan, tabel rekomendasi alokasi harian, dan ringkasan siap salin.
+2. **Riwayat perhitungan** (baru): hasil setiap perhitungan tersimpan di session PHP (maksimal 10 terbaru), tampil dalam tabel berisi waktu, sisa uang, sisa hari, batas aman per hari, dan status; dapat dihapus seluruhnya.
+3. **Ekspor CSV** (baru): riwayat perhitungan diunduh sebagai `riwayat-sakuamanqu.csv` (pemisah titik koma, UTF-8) untuk dibuka di Excel/Google Sheets.
+
+Pengujian Boundary Value Analysis dilakukan pada aturan **sisa hari harus minimal 1 hari**, dengan nilai uji 0 (di bawah batas, ditolak), 1 (tepat pada batas, diterima), dan 2 (di atas batas, diterima). Hasil dan bukti tangkapan layarnya ada di laporan PDF UTS.
+
+
+## Tampilan aplikasi (Tugas 2)
+
+**Tampilan awal dan form input:**
+
+![Tampilan awal SakuAmanQu](screenshots/tampilan-awal.png)
+
+**Hasil perhitungan batas aman:**
+
+![Hasil perhitungan SakuAmanQu](screenshots/hasil-perhitungan.png)
+
+**Riwayat perhitungan dan ekspor CSV (fitur baru Tugas 2):**
+
+![Riwayat dan ekspor CSV SakuAmanQu](screenshots/riwayat-dan-ekspor-csv.png)
+
+**Validasi sisa hari minimal 1 (uji Boundary Value Analysis):**
+
+![Validasi sisa hari SakuAmanQu](screenshots/validasi-sisa-hari.png)
