@@ -1,0 +1,12 @@
+Uji jalur independen statusKeuangan() - SakuAmanQu
+============================================================================================
+ID        bebas    harian  Diharapkan                 Aktual                     Simpul         Status
+--------------------------------------------------------------------------------------------
+J1       -10000     -1000  Defisit (defisit)          Defisit (defisit)          1-2-3-9        LULUS
+J2            0         0  Mode Hemat Ketat (hemat)   Mode Hemat Ketat (hemat)   1-2-4-5-9      LULUS
+J2b      249990     24999  Mode Hemat Ketat (hemat)   Mode Hemat Ketat (hemat)   1-2-4-5-9      LULUS
+J3       250000     25000  Waspada (waspada)          Waspada (waspada)          1-2-4-6-7-9    LULUS
+J3b      499990     49999  Waspada (waspada)          Waspada (waspada)          1-2-4-6-7-9    LULUS
+J4       500000     50000  Aman (aman)                Aman (aman)                1-2-4-6-8-9    LULUS
+--------------------------------------------------------------------------------------------
+Hasil: 6/6 kasus lulus; 4/4 jalur independen terlewati.
