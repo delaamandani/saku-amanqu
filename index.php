@@ -76,6 +76,43 @@ function esc($teks)
     return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
 }
 
+/**
+ * Tentukan status keuangan dari uang bebas belanja dan jatah harian.
+ * Diekstrak dari blok if-elseif inline pada versi UTS (perilaku tidak berubah)
+ * agar dapat diuji jalur eksekusinya pada UAS.
+ */
+function statusKeuangan($bebas, $harian)
+{
+    if ($bebas < 0) {
+        return [
+            'status' => 'Defisit',
+            'kelas'  => 'defisit',
+            'ikon'   => '🚨',
+            'saran'  => 'Uangmu tidak cukup untuk semua pengeluaran wajib dan tabungan. Kurangi target tabungan atau pangkas pengeluaran wajib yang bisa ditunda.',
+        ];
+    } elseif ($harian < 25000) {
+        return [
+            'status' => 'Mode Hemat Ketat',
+            'kelas'  => 'hemat',
+            'ikon'   => '🔴',
+            'saran'  => 'Jatah harianmu sangat kecil. Prioritaskan makan sederhana, hindari jajan dan belanja online, dan cari pemasukan tambahan.',
+        ];
+    } elseif ($harian < 50000) {
+        return [
+            'status' => 'Waspada',
+            'kelas'  => 'waspada',
+            'ikon'   => '🟡',
+            'saran'  => 'Keuanganmu masih aman, tetapi belum longgar. Catat setiap pengeluaran dan tahan diri dari belanja tidak penting.',
+        ];
+    }
+    return [
+        'status' => 'Aman',
+        'kelas'  => 'aman',
+        'ikon'   => '🟢',
+        'saran'  => 'Kondisi keuanganmu sehat. Tetap belanja sesuai jatah harian, dan sisihkan sisa jatah ke dana darurat bila memungkinkan.',
+    ];
+}
+
 // ---------------------------------------------------------------
 // Tentukan state awal: preset (GET), atau default, atau dari POST
 // ---------------------------------------------------------------
@@ -198,28 +235,12 @@ if ($method === 'POST') {
             $bebas = $form['sisa'] - $totalWajib - $form['target'];
             $harian = $bebas / $hari;
 
-            // Status keuangan.
-            if ($bebas < 0) {
-                $status = 'Defisit';
-                $kelas  = 'defisit';
-                $ikon   = '🚨';
-                $saran  = 'Uangmu tidak cukup untuk semua pengeluaran wajib dan tabungan. Kurangi target tabungan atau pangkas pengeluaran wajib yang bisa ditunda.';
-            } elseif ($harian < 25000) {
-                $status = 'Mode Hemat Ketat';
-                $kelas  = 'hemat';
-                $ikon   = '🔴';
-                $saran  = 'Jatah harianmu sangat kecil. Prioritaskan makan sederhana, hindari jajan dan belanja online, dan cari pemasukan tambahan.';
-            } elseif ($harian < 50000) {
-                $status = 'Waspada';
-                $kelas  = 'waspada';
-                $ikon   = '🟡';
-                $saran  = 'Keuanganmu masih aman, tetapi belum longgar. Catat setiap pengeluaran dan tahan diri dari belanja tidak penting.';
-            } else {
-                $status = 'Aman';
-                $kelas  = 'aman';
-                $ikon   = '🟢';
-                $saran  = 'Kondisi keuanganmu sehat. Tetap belanja sesuai jatah harian, dan sisihkan sisa jatah ke dana darurat bila memungkinkan.';
-            }
+            // Status keuangan (fungsi statusKeuangan, diekstrak untuk UAS).
+            $statusInfo = statusKeuangan($bebas, $harian);
+            $status = $statusInfo['status'];
+            $kelas  = $statusInfo['kelas'];
+            $ikon   = $statusInfo['ikon'];
+            $saran  = $statusInfo['saran'];
 
             // Rekomendasi alokasi harian (dibulatkan, tidak negatif).
             $harianTampil = max(0, (int) floor($harian));
